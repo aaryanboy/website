@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nepal & Taiwan World Clock</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  h1 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #888780;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .clocks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .clock-card {
+    background: #ffffff;
+    border: 0.5px solid #d3d1c7;
+    border-radius: 12px;
+    padding: 1.25rem 1rem 1rem;
+    text-align: center;
+  }
+
+  .flag { font-size: 2.8rem; margin-bottom: 6px; line-height: 1; }
+
+  .country {
+    font-size: 13px;
+    color: #888780;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .timezone-label {
+    font-size: 11px;
+    color: #b4b2a9;
+    margin-bottom: 10px;
+  }
+
+  .time-display {
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: #2c2c2a;
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .ampm {
+    font-size: 14px;
+    color: #5f5e5a;
+    margin-left: 4px;
+  }
+
+  .date-display {
+    font-size: 12px;
+    color: #5f5e5a;
+    margin-top: 8px;
+  }
+
+  .analog-ring {
+    width: 88px;
+    height: 88px;
+    margin: 10px auto 0;
+  }
+
+  .clock-svg { width: 88px; height: 88px; }
+
+  .diff-card {
+    background: #f1efe8;
+    border: 0.5px solid #b5d4f4;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .diff-label {
+    font-size: 13px;
+    color: #888780;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .diff-val {
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: #185fa5;
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+  }
+
+  .diff-detail {
+    font-size: 11px;
+    color: #888780;
+    margin-top: 3px;
+  }
+
+  .diff-icon {
+    font-size: 22px;
+    color: #185fa5;
+  }
+
+  .live-row {
+    text-align: center;
+    font-size: 11px;
+    color: #b4b2a9;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b6d11;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.35; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body            { background: #1a1a18; }
+    .clock-card     { background: #2c2c2a; border-color: #444441; }
+    .time-display   { color: #f1efe8; }
+    .country        { color: #888780; }
+    .diff-card      { background: #2c2c2a; border-color: #0c447c; }
+    .diff-val       { color: #85b7eb; }
+    .diff-icon      { color: #85b7eb; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>World Clock</h1>
+  <div class="clocks-grid">
+    <div class="clock-card">
+      <div class="flag">🇳🇵</div>
+      <div class="country">Nepal</div>
+      <div class="timezone-label">NPT · UTC+5:45</div>
+      <div class="time-display" id="nepal-time">--:--<span class="ampm" id="nepal-ampm"></span></div>
+      <div class="date-display" id="nepal-date">—</div>
+      <div class="analog-ring"><svg class="clock-svg" id="nepal-svg" viewBox="0 0 88 88"></svg></div>
+    </div>
+    <div class="clock-card">
+      <div class="flag">🇹🇼</div>
+      <div class="country">Taiwan</div>
+      <div class="timezone-label">NST · UTC+8</div>
+      <div class="time-display" id="taiwan-time">--:--<span class="ampm" id="taiwan-ampm"></span></div>
+      <div class="date-display" id="taiwan-date">—</div>
+      <div class="analog-ring"><svg class="clock-svg" id="taiwan-svg" viewBox="0 0 88 88"></svg></div>
+    </div>
+  </div>
+  <div class="diff-card">
+    <div>
+      <span class="diff-label">Time difference</span>
+      <div class="diff-val" id="diff-val">— h — min</div>
+      <div class="diff-detail" id="diff-detail">Taiwan is ahead of Nepal</div>
+    </div>
+    <i class="ti ti-clock-2 diff-icon" aria-hidden="true"></i>
+  </div>
+  <div class="live-row">
+    <span class="live-dot"></span>Updating every second
+  </div>
+</div>
+
+<script>
+  const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  /* Returns a Date shifted to the given UTC offset in minutes */
+  function getZonedDate(offsetMinutes) {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + offsetMinutes * 60000);
+  }
+
+  function fmt2(n) { return String(n).padStart(2, '0'); }
+
+  /* Draw an SVG analog clock face */
+  function drawAnalog(svgId, h, m, s) {
+    const svg = document.getElementById(svgId);
+    const cx = 44, cy = 44;
+
+    const secAngle  = s * 6 - 90;
+    const minAngle  = m * 6 + s * 0.1 - 90;
+    const hourAngle = (h % 12) * 30 + m * 0.5 - 90;
+
+    function polar(angleDeg, len) {
+      const rad = angleDeg * Math.PI / 180;
+      return [cx + len * Math.cos(rad), cy + len * Math.sin(rad)];
+    }
+
+    const [hx, hy] = polar(hourAngle, 22);
+    const [mx, my] = polar(minAngle,  30);
+    const [sx, sy] = polar(secAngle,  34);
+
+    let ticks = '';
+    for (let i = 0; i < 12; i++) {
+      const a  = i * 30 * Math.PI / 180;
+      const x1 = cx + 36 * Math.cos(a), y1 = cy + 36 * Math.sin(a);
+      const x2 = cx + (i % 3 === 0 ? 29 : 33) * Math.cos(a);
+      const y2 = cy + (i % 3 === 0 ? 29 : 33) * Math.sin(a);
+      const sw = i % 3 === 0 ? 2 : 1;
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}"
+                      x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                      stroke="#b4b2a9" stroke-width="${sw}" stroke-linecap="round"/>`;
+    }
+
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="40" fill="#f1efe8" stroke="#d3d1c7" stroke-width="1"/>
+      ${ticks}
+      <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"
+            stroke="#2c2c2a" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}"
+            stroke="#2c2c2a" stroke-width="2" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}"
+            stroke="#185fa5" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="3" fill="#185fa5"/>
+    `;
+  }
+
+  function renderCard(d, timeId, ampmId, dateId, svgId) {
+    const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12  = h % 12 || 12;
+
+    /* Update digital time — first text node holds hh:mm:ss */
+    const timeEl = document.getElementById(timeId);
+    timeEl.childNodes[0].nodeValue = `${fmt2(h12)}:${fmt2(m)}:${fmt2(s)}`;
+    document.getElementById(ampmId).textContent = ampm;
+    document.getElementById(dateId).textContent =
+      `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()} ${d.getFullYear()}`;
+
+    drawAnalog(svgId, h, m, s);
+  }
+
+  function update() {
+    const nepal  = getZonedDate(5 * 60 + 45);  /* UTC+5:45 */
+    const taiwan = getZonedDate(8 * 60);        /* UTC+8    */
+
+    renderCard(nepal,  'nepal-time',  'nepal-ampm',  'nepal-date',  'nepal-svg');
+    renderCard(taiwan, 'taiwan-time', 'taiwan-ampm', 'taiwan-date', 'taiwan-svg');
+
+    /* Time difference */
+    const nepalMin  = nepal.getHours()  * 60 + nepal.getMinutes();
+    const taiwanMin = taiwan.getHours() * 60 + taiwan.getMinutes();
+    const diffMin   = Math.abs(taiwanMin - nepalMin);
+    const dh = Math.floor(diffMin / 60), dm = diffMin % 60;
+
+    document.getElementById('diff-val').textContent = `${dh}h ${fmt2(dm)}min`;
+    document.getElementById('diff-detail').textContent =
+      taiwanMin >= nepalMin
+        ? `Taiwan is ${dh}h ${dm}min ahead of Nepal`
+        : `Nepal is ${dh}h ${dm}min ahead of Taiwan`;
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
